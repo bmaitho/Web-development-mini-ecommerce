@@ -1,0 +1,588 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>UniHive Mini - Student Marketplace</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #6C63FF;
+            --secondary: #4834DF;
+            --accent: #FF6B6B;
+            --bg-light: #F8F9FA;
+            --bg-dark: #1A1A2E;
+            --text-light: #2C3E50;
+            --text-dark: #ECF0F1;
+            --card-light: #FFFFFF;
+            --card-dark: #16213E;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-light);
+            color: var(--text-light);
+            transition: all 0.3s ease;
+            line-height: 1.6;
+        }
+
+        body.dark-mode {
+            background-color: var(--bg-dark);
+            color: var(--text-dark);
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--primary), var(--secondary));
+            padding: 1.5rem 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        nav {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 0 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.8rem;
+            font-weight: bold;
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-links {
+            display: flex;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            transition: opacity 0.3s;
+        }
+
+        .nav-links a:hover {
+            opacity: 0.8;
+        }
+
+        .theme-toggle {
+            background: rgba(255,255,255,0.2);
+            border: 2px solid white;
+            color: white;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .theme-toggle:hover {
+            background: white;
+            color: var(--primary);
+        }
+
+        .cart-btn {
+            background: var(--accent);
+            border: none;
+            padding: 0.5rem 1rem;
+            border-radius: 25px;
+            color: white;
+            font-weight: 600;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .cart-btn:hover {
+            transform: scale(1.05);
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 2rem;
+        }
+
+        .greeting {
+            text-align: center;
+            font-size: 2rem;
+            margin: 2rem 0;
+            font-weight: 600;
+        }
+
+        .date-display {
+            text-align: center;
+            font-size: 1.2rem;
+            margin-bottom: 2rem;
+            opacity: 0.8;
+        }
+
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin: 3rem 0;
+        }
+
+        .product-card {
+            background: var(--card-light);
+            border-radius: 15px;
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            transition: transform 0.3s, box-shadow 0.3s;
+        }
+
+        body.dark-mode .product-card {
+            background: var(--card-dark);
+        }
+
+        .product-card:hover {
+            transform: translateY(-10px);
+            box-shadow: 0 8px 25px rgba(0,0,0,0.2);
+        }
+
+        .product-img {
+            width: 100%;
+            height: 200px;
+            object-fit: cover;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-size: 3rem;
+        }
+
+        .product-info {
+            padding: 1.5rem;
+        }
+
+        .product-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .product-desc {
+            color: #666;
+            margin-bottom: 1rem;
+            font-size: 0.95rem;
+        }
+
+        body.dark-mode .product-desc {
+            color: #AAA;
+        }
+
+        .product-price {
+            font-size: 1.5rem;
+            color: var(--accent);
+            font-weight: 700;
+            margin-bottom: 1rem;
+        }
+
+        .add-to-cart {
+            width: 100%;
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .add-to-cart:hover {
+            background: var(--secondary);
+        }
+
+        .contact-form {
+            background: var(--card-light);
+            padding: 2rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            max-width: 600px;
+            margin: 2rem auto;
+        }
+
+        body.dark-mode .contact-form {
+            background: var(--card-dark);
+        }
+
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: 600;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 0.8rem;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-family: inherit;
+            background: white;
+            color: var(--text-light);
+        }
+
+        body.dark-mode .form-group input,
+        body.dark-mode .form-group textarea {
+            background: var(--bg-dark);
+            color: var(--text-dark);
+            border-color: #444;
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 120px;
+        }
+
+        .error {
+            color: var(--accent);
+            font-size: 0.85rem;
+            margin-top: 0.3rem;
+            display: none;
+        }
+
+        .submit-btn {
+            background: var(--primary);
+            color: white;
+            border: none;
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-size: 1.1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .submit-btn:hover {
+            background: var(--secondary);
+        }
+
+        .about-section {
+            background: var(--card-light);
+            padding: 3rem;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+            margin: 2rem 0;
+        }
+
+        body.dark-mode .about-section {
+            background: var(--card-dark);
+        }
+
+        .about-section h2 {
+            color: var(--primary);
+            margin-bottom: 1.5rem;
+            font-size: 2rem;
+        }
+
+        .about-section p {
+            margin-bottom: 1rem;
+            line-height: 1.8;
+        }
+
+        .hidden {
+            display: none;
+        }
+
+        footer {
+            text-align: center;
+            padding: 2rem;
+            margin-top: 3rem;
+            border-top: 2px solid #ddd;
+        }
+
+        body.dark-mode footer {
+            border-top-color: #444;
+        }
+
+        @media (max-width: 768px) {
+            .nav-links {
+                gap: 1rem;
+                font-size: 0.9rem;
+            }
+
+            .greeting {
+                font-size: 1.5rem;
+            }
+
+            .products-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+</head>
+<body>
+    <header>
+        <nav>
+            <a href="#" class="logo" onclick="showPage('home')">🎓 UniHive Mini</a>
+            <div class="nav-links">
+                <a href="#" onclick="showPage('home')">Products</a>
+                <a href="#" onclick="showPage('contact')">Contact</a>
+                <a href="#" onclick="showPage('about')">About</a>
+                <button class="cart-btn" id="cartBtn">🛒 Cart (<span id="cartCount">0</span>)</button>
+                <button class="theme-toggle" onclick="toggleTheme()">🌓 Theme</button>
+            </div>
+        </nav>
+    </header>
+
+    <div class="container">
+        <!-- Home Page -->
+        <div id="homePage">
+            <h1 class="greeting" id="greeting"></h1>
+            <p class="date-display" id="dateDisplay"></p>
+
+            <section class="products-grid" id="productsGrid">
+                <!-- Products will be loaded here -->
+            </section>
+        </div>
+
+        <!-- Contact Page -->
+        <div id="contactPage" class="hidden">
+            <h1 class="greeting">Get in Touch</h1>
+            <form class="contact-form" id="contactForm">
+                <div class="form-group">
+                    <label for="name">Name *</label>
+                    <input type="text" id="name" required>
+                    <span class="error" id="nameError">Please enter your name</span>
+                </div>
+                <div class="form-group">
+                    <label for="email">Email *</label>
+                    <input type="email" id="email" required>
+                    <span class="error" id="emailError">Please enter a valid email with @</span>
+                </div>
+                <div class="form-group">
+                    <label for="message">Message *</label>
+                    <textarea id="message" required></textarea>
+                    <span class="error" id="messageError">Please enter your message</span>
+                </div>
+                <button type="submit" class="submit-btn">Send Message</button>
+            </form>
+        </div>
+
+        <!-- About Page -->
+        <div id="aboutPage" class="hidden">
+            <h1 class="greeting">About UniHive Mini</h1>
+            <section class="about-section">
+                <h2>Your Campus Marketplace</h2>
+                <p>UniHive Mini is a student-focused e-commerce platform designed to connect university students with essential products and services. We understand the unique needs of campus life and strive to make shopping convenient, affordable, and accessible.</p>
+                
+                <h2>What We Offer</h2>
+                <p>From textbooks and study materials to tech gadgets and campus essentials, we curate products that matter to students. Our platform features competitive pricing, verified sellers, and a seamless shopping experience tailored for the academic community.</p>
+                
+                <h2>Our Mission</h2>
+                <p>We believe in empowering students by providing a trusted marketplace where they can buy, sell, and exchange products with confidence. Whether you're looking for course materials, electronics, or everyday essentials, UniHive Mini is here to support your academic journey.</p>
+                
+                <h2>Join Our Community</h2>
+                <p>Built by students, for students. We're constantly growing and improving based on feedback from our community. Connect with us to share your ideas and help shape the future of student commerce.</p>
+            </section>
+        </div>
+    </div>
+
+    <footer>
+        <p>&copy; 2024 UniHive Mini - Student Marketplace | Built with ❤️ for students,by students</p>
+    </footer>
+
+    <script>
+        // Product data
+        const products = [
+            {
+                id: 1,
+                name: "Programming Textbook Bundle",
+                price: 45.99,
+                description: "Complete set of CS fundamentals textbooks including algorithms and data structures",
+                emoji: "📚"
+            },
+            {
+                id: 2,
+                name: "Wireless Headphones",
+                price: 79.99,
+                description: "Noise-cancelling headphones perfect for studying in the library or dorm",
+                emoji: "🎧"
+            },
+            {
+                id: 3,
+                name: "Scientific Calculator",
+                price: 24.99,
+                description: "Advanced calculator for math, physics, and engineering courses",
+                emoji: "🔢"
+            },
+            {
+                id: 4,
+                name: "Laptop Stand",
+                price: 34.99,
+                description: "Ergonomic laptop stand to improve posture during long study sessions",
+                emoji: "💻"
+            },
+            {
+                id: 5,
+                name: "Study Planner",
+                price: 15.99,
+                description: "Academic planner to organize assignments, exams, and deadlines",
+                emoji: "📅"
+            },
+            {
+                id: 6,
+                name: "USB Flash Drive 64GB",
+                price: 12.99,
+                description: "High-speed USB drive for storing and transferring documents and projects",
+                emoji: "💾"
+            }
+        ];
+
+        // Cart state
+        let cart = [];
+
+        // Initialize
+        document.addEventListener('DOMContentLoaded', () => {
+            updateGreeting();
+            displayDate();
+            renderProducts();
+            setInterval(updateGreeting, 60000); // Update every minute
+        });
+
+        // Dynamic greeting
+        function updateGreeting() {
+            const hour = new Date().getHours();
+            let greeting = "";
+            
+            if (hour < 12) {
+                greeting = "Good morning! ☀️";
+            } else if (hour < 18) {
+                greeting = "Good afternoon! 🌤️";
+            } else {
+                greeting = "Good evening! 🌙";
+            }
+            
+            document.getElementById('greeting').textContent = greeting;
+        }
+
+        // Display date
+        function displayDate() {
+            const options = { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' };
+            const today = new Date().toLocaleDateString('en-US', options);
+            document.getElementById('dateDisplay').textContent = `Today is ${today}`;
+        }
+
+        // Render products
+        function renderProducts() {
+            const grid = document.getElementById('productsGrid');
+            grid.innerHTML = products.map(product => `
+                <article class="product-card">
+                    <div class="product-img">${product.emoji}</div>
+                    <div class="product-info">
+                        <h3 class="product-title">${product.name}</h3>
+                        <p class="product-desc">${product.description}</p>
+                        <p class="product-price">$${product.price.toFixed(2)}</p>
+                        <button class="add-to-cart" onclick="addToCart(${product.id})">
+                            Add to Cart
+                        </button>
+                    </div>
+                </article>
+            `).join('');
+        }
+
+        // Shopping cart functionality
+        function addToCart(productId) {
+            const product = products.find(p => p.id === productId);
+            cart.push(product);
+            updateCartCount();
+            alert(`${product.name} added to cart! 🛒`);
+        }
+
+        function updateCartCount() {
+            document.getElementById('cartCount').textContent = cart.length;
+        }
+
+        document.getElementById('cartBtn').addEventListener('click', () => {
+            if (cart.length === 0) {
+                alert('Your cart is empty! 🛒');
+            } else {
+                const total = cart.reduce((sum, item) => sum + item.price, 0);
+                const items = cart.map(item => `- ${item.name} ($${item.price.toFixed(2)})`).join('\n');
+                alert(`Your Cart:\n\n${items}\n\nTotal: $${total.toFixed(2)}`);
+            }
+        });
+
+        // Form validation
+        document.getElementById('contactForm').addEventListener('submit', (e) => {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const message = document.getElementById('message').value.trim();
+            
+            let isValid = true;
+
+            // Reset errors
+            document.querySelectorAll('.error').forEach(el => el.style.display = 'none');
+
+            // Validate name
+            if (name === '') {
+                document.getElementById('nameError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Validate email
+            if (email === '' || !email.includes('@')) {
+                document.getElementById('emailError').style.display = 'block';
+                isValid = false;
+            }
+
+            // Validate message
+            if (message === '') {
+                document.getElementById('messageError').style.display = 'block';
+                isValid = false;
+            }
+
+            if (isValid) {
+                alert(`Thank you, ${name}! Your message has been sent. We'll get back to you at ${email} soon! 📧`);
+                document.getElementById('contactForm').reset();
+            }
+        });
+
+        // Theme toggle
+        function toggleTheme() {
+            document.body.classList.toggle('dark-mode');
+        }
+
+        // Page navigation
+        function showPage(page) {
+            document.getElementById('homePage').classList.add('hidden');
+            document.getElementById('contactPage').classList.add('hidden');
+            document.getElementById('aboutPage').classList.add('hidden');
+            
+            if (page === 'home') {
+                document.getElementById('homePage').classList.remove('hidden');
+            } else if (page === 'contact') {
+                document.getElementById('contactPage').classList.remove('hidden');
+            } else if (page === 'about') {
+                document.getElementById('aboutPage').classList.remove('hidden');
+            }
+            
+            window.scrollTo(0, 0);
+        }
+    </script>
+</body>
+</html>
